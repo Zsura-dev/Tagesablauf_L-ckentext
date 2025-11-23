@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Interaktive Übungen – Tagesablauf & Perfekt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --accent: #4a6cf7;
+      --accent-soft: #e3e9ff;
+      --text: #222222;
+      --muted: #666666;
+      --border: #dde2f1;
+      --correct-bg: #e9f9ee;
+      --correct-border: #3cb371;
+      --incorrect-bg: #fdeaea;
+      --incorrect-border: #e74c3c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 0.9rem;
+      background: linear-gradient(135deg, var(--accent), #8f9bff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .home-btn {
+      border: none;
+      background: var(--card-bg);
+      border-radius: 999px;
+      padding: 0.4rem 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--muted);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .home-btn span {
+      font-size: 1rem;
+    }
+
+    .home-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    main {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 1.2rem;
+      padding: 1.4rem 1.3rem;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+      border: 1px solid var(--border);
+    }
+
+    .home-screen {
+      display: none;
+    }
+
+    .exercise-screen {
+      display: none;
+    }
+
+    .active {
+      display: block;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1.3rem;
+    }
+
+    .home-card {
+      background: #ffffff;
+      border-radius: 1rem;
+      padding: 1rem 1rem 1.1rem;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      justify-content: space-between;
+    }
+
+    .home-card h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .home-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .home-card small {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .home-card button {
+      margin-top: 0.5rem;
+      align-self: flex-start;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin-bottom: 0.4rem;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .exercise-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      gap: 0.5rem;
+    }
+
+    .exercise-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .instructions {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .text-block {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .line {
+      margin-bottom: 0.4rem;
+    }
+
+    select,
+    input[type="text"] {
+      font-size: 0.9rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.4rem;
+      border: 1px solid var(--border);
+      min-width: 80px;
+    }
+
+    select:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.18);
+    }
+
+    .field.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .field.incorrect {
+      background: var(--incorrect-bg);
+      border-color: var(--incorrect-border);
+    }
+
+    .button-row {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn:hover {
+      filter: brightness(0.97);
+    }
+
+    .number-label {
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 1rem 0.7rem 2.5rem;
+      }
+
+      .card {
+        padding: 1.1rem 1rem;
+      }
+
+      .text-block {
+        font-size: 0.9rem;
+      }
+
+      select,
+      input[type="text"] {
+        min-width: 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">✓</div>
+      <div>
+        <div class="brand-title">Interaktive HTML-Übungen</div>
+        <div class="brand-sub">Tagesablauf & Perfekt – Training</div>
+      </div>
+    </div>
+    <button class="home-btn" type="button" onclick="showSection('home')">
+      <span>🏠</span> Start
+    </button>
+  </header>
+
+  <main>
+    <!-- HOME SCREEN -->
+    <section id="home" class="home-screen card active">
+      <h1>Wähle eine Übung</h1>
+      <p class="instructions">
+        Trainiere deinen Wortschatz und die Perfektformen. Wähle eine Übung aus und bearbeite den Text Schritt für Schritt.
+      </p>
+      <div class="home-grid">
+        <article class="home-card">
+          <h2>Übung 1 – Lückentext mit Dropdown</h2>
+          <p>Tagesablauf im Präsens. Wähle passende Verben oder Präpositionen aus dem Dropdown-Menü.</p>
+          <small>25 Lücken · Präsens · Alltag</small>
+          <button class="btn btn-secondary" type="button" onclick="showSection('exercise1')">
+            Starten
+          </button>
+        </article>
+        <article class="home-card">
+          <h2>Übung 2 – Perfekt-Lückentext</h2>
+          <p>Setze die Verben aus den Klammern im Perfekt als Partizip II ein.</p>
+          <small>19 Lücken · Perfekt · Routine</small>
+          <button class="btn btn-secondary" type="button" onclick="showSection('exercise2')">
+            Starten
+          </button>
+        </article>
+        <article class="home-card">
+          <h2>Übung 3 – Gestern im Homeoffice</h2>
+          <p>Setze alle Verben im Perfekt ein.</p>
+          <small>20 Lücken · Perfekt · Alltag</small>
+          <button class="btn btn-secondary" type="button" onclick="showSection('exercise3')">
+            Starten
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- EXERCISE 1 -->
+    <section id="exercise1" class="exercise-screen card">
+      <div class="exercise-header">
+        <div>
+          <h1>Übung 1 – Lückentext mit Dropdown</h1>
+          <div class="exercise-meta">Tagesablauf im Präsens · Verben & Präpositionen</div>
+        </div>
+        <button class="home-btn" type="button" onclick="showSection('home')">
+          <span>🏠</span> Zur Startseite
+        </button>
+      </div>
+
+      <p class="instructions">
+        Fülle den Lückentext aus, indem du bei jeder Nummer das passende Wort aus dem Dropdown-Menü auswählst.
+        Bei einigen Lücken brauchst du Verben, bei anderen Präpositionen.
+      </p>
+
+      <div class="text-block">
+        <div class="line">
+          Ich (<span class="number-label">1</span>)
+          <select class="field u1-field" data-type="verb" data-answer="stehe"></select>
+          um halb sieben auf, weil ich (<span class="number-label">2</span>)
+          <select class="field u1-field" data-type="prep" data-answer="von"></select>
+          einem Dorf (<span class="number-label">3</span>)
+          <select class="field u1-field" data-type="prep" data-answer="nach"></select>
+          Budapest fahre.
+        </div>
+        <div class="line">
+          Meistens (<span class="number-label">4</span>)
+          <select class="field u1-field" data-type="verb" data-answer="weckt"></select>
+          mich mein Handy. Ich (<span class="number-label">5</span>)
+          <select class="field u1-field" data-type="verb" data-answer="drücke"></select>
+          manchmal auf „Schlummern“, und leider (<span class="number-label">6</span>)
+          <select class="field u1-field" data-type="verb" data-answer="schlafe"></select>
+          ich dann wieder ein.
+        </div>
+
+        <div class="line">
+          Ich (<span class="number-label">7</span>)
+          <select class="field u1-field" data-type="verb" data-answer="ziehe"></select>
+          mich schnell an, mache kurz mein Bett und gehe (<span class="number-label">8</span>)
+          <select class="field u1-field" data-type="prep" data-answer="in"></select>
+          die Küche.
+        </div>
+        <div class="line">
+          Dort (<span class="number-label">9</span>)
+          <select class="field u1-field" data-type="verb" data-answer="mache"></select>
+          ich mir einen Kakao oder trinke einen Tee. Ich (<span class="number-label">10</span>)
+          <select class="field u1-field" data-type="verb" data-answer="frühstücke"></select>
+          Müsli mit Milch oder Brot mit Butter und Schinken.
+        </div>
+        <div class="line">
+          Danach gehe ich (<span class="number-label">11</span>)
+          <select class="field u1-field" data-type="prep" data-answer="ins"></select>
+          Badezimmer, putze mir die Zähne, wasche mich und kämme mich.
+        </div>
+
+        <div class="line">
+          Um halb sieben gehe ich (<span class="number-label">12</span>)
+          <select class="field u1-field" data-type="prep" data-answer="zur"></select>
+          Haltestelle. Ich (<span class="number-label">13</span>)
+          <select class="field u1-field" data-type="verb" data-answer="fahre"></select>
+          zuerst mit dem Zug nach Budapest.
+        </div>
+        <div class="line">
+          Dann (<span class="number-label">14</span>)
+          <select class="field u1-field" data-type="verb" data-answer="nehme"></select>
+          ich die Straßenbahn zur Schule. Der Unterricht (<span class="number-label">15</span>)
+          <select class="field u1-field" data-type="verb" data-answer="beginnt"></select>
+          um 8.30 Uhr.
+        </div>
+        <div class="line">
+          Ich habe meistens sieben Stunden. Manchmal habe ich acht Stunden, und das
+          (<span class="number-label">16</span>)
+          <select class="field u1-field" data-type="verb" data-answer="finde"></select>
+          ich nicht gut, weil ich dann erst um 16.00 Uhr fertig bin.
+        </div>
+
+        <div class="line">
+          (<span class="number-label">17</span>)
+          <select class="field u1-field" data-type="prep" data-answer="Nach"></select>
+          der Schule fahre ich nach Hause.
+        </div>
+        <div class="line">
+          Zu Mittag (<span class="number-label">18</span>)
+          <select class="field u1-field" data-type="verb" data-answer="esse"></select>
+          ich (<span class="number-label">19</span>)
+          <select class="field u1-field" data-type="prep" data-answer="bei"></select>
+          uns zu Hause oder ich kaufe mir etwas Kleines.
+        </div>
+        <div class="line">
+          Danach (<span class="number-label">20</span>)
+          <select class="field u1-field" data-type="verb" data-answer="mache"></select>
+          ich eine Pause und surfe im Internet.
+        </div>
+
+        <div class="line">
+          (<span class="number-label">21</span>)
+          <select class="field u1-field" data-type="prep" data-answer="Am"></select>
+          Nachmittag mache ich Sport. Ich (<span class="number-label">22</span>)
+          <select class="field u1-field" data-type="verb" data-answer="trainiere"></select>
+          in einem Verein oder ich gehe ins Fitnessstudio.
+        </div>
+        <div class="line">
+          Nach dem Training fahre ich nach Hause und (<span class="number-label">23</span>)
+          <select class="field u1-field" data-type="verb" data-answer="dusche"></select>
+          mich.
+        </div>
+        <div class="line">
+          Gegen sieben Uhr (<span class="number-label">24</span>)
+          <select class="field u1-field" data-type="verb" data-answer="essen"></select>
+          wir zu Abend.
+        </div>
+        <div class="line">
+          Danach (<span class="number-label">25</span>)
+          <select class="field u1-field" data-type="verb" data-answer="packe"></select>
+          ich meine Tasche für den nächsten Tag.
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-primary" type="button" onclick="checkExercise('u1-field')">
+          Antworten prüfen
+        </button>
+        <button class="btn btn-secondary" type="button" onclick="showSolutions('u1-field')">
+          Lösungen anzeigen
+        </button>
+        <button class="btn btn-ghost" type="button" onclick="resetExercise('u1-field')">
+          Zurücksetzen
+        </button>
+      </div>
+    </section>
+
+    <!-- EXERCISE 2 -->
+    <section id="exercise2" class="exercise-screen card">
+      <div class="exercise-header">
+        <div>
+          <h1>Übung 2 – Perfekt-Lückentext</h1>
+          <div class="exercise-meta">Verben im Perfekt · Partizip II ergänzen</div>
+        </div>
+        <button class="home-btn" type="button" onclick="showSection('home')">
+          <span>🏠</span> Zur Startseite
+        </button>
+      </div>
+
+      <p class="instructions">
+        Setze die Verben aus den Klammern im Perfekt als Partizip II in die Lücken ein.
+      </p>
+
+      <div class="text-block">
+        <div class="line">
+          Gestern bin ich um halb sieben (<span class="number-label">1</span>)
+          <input type="text" class="field u2-field" data-answer="aufgestanden" />
+          (aufstehen), weil ich von einem Dorf nach Budapest (<span class="number-label">2</span>)
+          <input type="text" class="field u2-field" data-answer="gefahren" />
+          (fahren) bin.
+        </div>
+
+        <div class="line">
+          Meistens hat mich mein Handy (<span class="number-label">3</span>)
+          <input type="text" class="field u2-field" data-answer="geweckt" />
+          (wecken).
+        </div>
+
+        <div class="line">
+          Ich habe auf „Schlummern“ (<span class="number-label">4</span>)
+          <input type="text" class="field u2-field" data-answer="gedrückt" />
+          (drücken), und leider bin ich wieder (<span class="number-label">5</span>)
+          <input type="text" class="field u2-field" data-answer="eingeschlafen" />
+          (einschlafen).
+        </div>
+
+        <div class="line">
+          Dann habe ich mich schnell (<span class="number-label">6</span>)
+          <input type="text" class="field u2-field" data-answer="angezogen" />
+          (anziehen), bin in die Küche (<span class="number-label">7</span>)
+          <input type="text" class="field u2-field" data-answer="gegangen" />
+          (gehen) und habe mir einen Kakao (<span class="number-label">8</span>)
+          <input type="text" class="field u2-field" data-answer="gemacht" />
+          (machen).
+        </div>
+
+        <div class="line">
+          Zu Hause habe ich Müsli mit Milch (<span class="number-label">9</span>)
+          <input type="text" class="field u2-field" data-answer="gegessen" />
+          (essen).
+        </div>
+
+        <div class="line">
+          Danach habe ich mir die Zähne (<span class="number-label">10</span>)
+          <input type="text" class="field u2-field" data-answer="geputzt" />
+          (putzen) und habe die Straßenbahn zur Schule (<span class="number-label">11</span>)
+          <input type="text" class="field u2-field" data-answer="genommen" />
+          (nehmen).
+        </div>
+
+        <div class="line">
+          Der Unterricht hat um 8.30 Uhr (<span class="number-label">12</span>)
+          <input type="text" class="field u2-field" data-answer="begonnen" />
+          (beginnen), und ich habe sieben Stunden Unterricht (<span class="number-label">13</span>)
+          <input type="text" class="field u2-field" data-answer="gehabt" />
+          (haben).
+        </div>
+
+        <div class="line">
+          In der Pause habe ich mir etwas Kleines (<span class="number-label">14</span>)
+          <input type="text" class="field u2-field" data-answer="gekauft" />
+          (kaufen).
+        </div>
+
+        <div class="line">
+          Nach der Schule habe ich im Internet (<span class="number-label">15</span>)
+          <input type="text" class="field u2-field" data-answer="gesurft" />
+          (surfen) und am Nachmittag im Verein (<span class="number-label">16</span>)
+          <input type="text" class="field u2-field" data-answer="trainiert" />
+          (trainieren).
+        </div>
+
+        <div class="line">
+          Nach dem Sport habe ich mich (<span class="number-label">17</span>)
+          <input type="text" class="field u2-field" data-answer="geduscht" />
+          (duschen).
+        </div>
+
+        <div class="line">
+          Am Abend habe ich meine Tasche (<span class="number-label">18</span>)
+          <input type="text" class="field u2-field" data-answer="gepackt" />
+          (packen) und später habe ich lange (<span class="number-label">19</span>)
+          <input type="text" class="field u2-field" data-answer="geschlafen" />
+          (schlafen).
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-primary" type="button" onclick="checkExercise('u2-field')">
+          Antworten prüfen
+        </button>
+        <button class="btn btn-secondary" type="button" onclick="showSolutions('u2-field')">
+          Lösungen anzeigen
+        </button>
+        <button class="btn btn-ghost" type="button" onclick="resetExercise('u2-field')">
+          Zurücksetzen
+        </button>
+      </div>
+    </section>
+
+    <!-- EXERCISE 3 -->
+    <section id="exercise3" class="exercise-screen card">
+      <div class="exercise-header">
+        <div>
+          <h1>Übung 3 – Gestern im Homeoffice</h1>
+          <div class="exercise-meta">Perfektformen im Kontext</div>
+        </div>
+        <button class="home-btn" type="button" onclick="showSection('home')">
+          <span>🏠</span> Zur Startseite
+        </button>
+      </div>
+
+      <p class="instructions">
+        Setze alle Verben im Perfekt ein.
+      </p>
+
+      <div class="text-block">
+        <div class="line">
+          Gestern bin ich um acht Uhr (<span class="number-label">1</span>)
+          <input type="text" class="field u3-field" data-answer="aufgestanden" />
+          (aufstehen), weil ich nicht so früh anfangen musste.
+        </div>
+        <div class="line">
+          Mein Handy hat mich (<span class="number-label">2</span>)
+          <input type="text" class="field u3-field" data-answer="geweckt" />
+          (wecken), und ich habe noch ein paar Minuten im Bett (<span class="number-label">3</span>)
+          <input type="text" class="field u3-field" data-answer="gescrollt" />
+          (scrollen), bevor ich richtig aufgestanden bin.
+        </div>
+
+        <div class="line">
+          Dann habe ich mir einen Kaffee (<span class="number-label">4</span>)
+          <input type="text" class="field u3-field" data-answer="gemacht" />
+          (machen) und habe am Küchentisch gefrühstückt.
+        </div>
+        <div class="line">
+          Nach dem Frühstück habe ich meinen Laptop (<span class="number-label">5</span>)
+          <input type="text" class="field u3-field" data-answer="eingeschaltet" />
+          (einschalten) und habe meine E-Mails (<span class="number-label">6</span>)
+          <input type="text" class="field u3-field" data-answer="gelesen" />
+          (lesen).
+        </div>
+        <div class="line">
+          Ich habe viele Nachrichten von Firmen (<span class="number-label">7</span>)
+          <input type="text" class="field u3-field" data-answer="bekommen" />
+          (bekommen).
+        </div>
+
+        <div class="line">
+          Am Vormittag habe ich Videos (<span class="number-label">8</span>)
+          <input type="text" class="field u3-field" data-answer="aufgenommen" />
+          (aufnehmen) und habe Fotos für Instagram (<span class="number-label">9</span>)
+          <input type="text" class="field u3-field" data-answer="gemacht" />
+          (machen).
+        </div>
+        <div class="line">
+          Das Licht war gut, deshalb habe ich viel geschafft.
+        </div>
+
+        <div class="line">
+          Zu Mittag habe ich mir Pasta mit Gemüse (<span class="number-label">10</span>)
+          <input type="text" class="field u3-field" data-answer="gekocht" />
+          (kochen).
+        </div>
+        <div class="line">
+          Danach habe ich eine kleine Pause (<span class="number-label">11</span>)
+          <input type="text" class="field u3-field" data-answer="gemacht" />
+          (machen) und habe eine Serie geschaut.
+        </div>
+
+        <div class="line">
+          Am Nachmittag habe ich die Videos (<span class="number-label">12</span>)
+          <input type="text" class="field u3-field" data-answer="geschnitten" />
+          (schneiden) und habe Musik (<span class="number-label">13</span>)
+          <input type="text" class="field u3-field" data-answer="eingefügt" />
+          (einfügen).
+        </div>
+        <div class="line">
+          Am Ende war ich zufrieden.
+        </div>
+
+        <div class="line">
+          Danach habe ich einen neuen Post (<span class="number-label">14</span>)
+          <input type="text" class="field u3-field" data-answer="hochgeladen" />
+          (hochladen) und habe die Statistiken (<span class="number-label">15</span>)
+          <input type="text" class="field u3-field" data-answer="kontrolliert" />
+          (kontrollieren).
+        </div>
+
+        <div class="line">
+          Gegen sechs Uhr habe ich Feierabend (<span class="number-label">16</span>)
+          <input type="text" class="field u3-field" data-answer="gemacht" />
+          (machen).
+        </div>
+        <div class="line">
+          Ich habe zu Hause Yoga (<span class="number-label">17</span>)
+          <input type="text" class="field u3-field" data-answer="gemacht" />
+          (machen) und habe danach (<span class="number-label">18</span>)
+          <input type="text" class="field u3-field" data-answer="geduscht" />
+          (duschen).
+        </div>
+
+        <div class="line">
+          Am Abend habe ich mit einer Freundin telefoniert, habe gekocht und gemütlich gegessen.
+        </div>
+        <div class="line">
+          Später habe ich noch ein bisschen (<span class="number-label">19</span>)
+          <input type="text" class="field u3-field" data-answer="gelesen" />
+          (lesen) und bin früh (<span class="number-label">20</span>)
+          <input type="text" class="field u3-field" data-answer="ins Bett gegangen" />
+          (ins Bett gehen).
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-primary" type="button" onclick="checkExercise('u3-field')">
+          Antworten prüfen
+        </button>
+        <button class="btn btn-secondary" type="button" onclick="showSolutions('u3-field')">
+          Lösungen anzeigen
+        </button>
+        <button class="btn btn-ghost" type="button" onclick="resetExercise('u3-field')">
+          Zurücksetzen
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  function showSection(id) {
+    document.querySelectorAll('.home-screen, .exercise-screen').forEach(sec => {
+      sec.classList.remove('active');
+    });
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Übung 1: Dropdown-Optionen – NICHT in der Reihenfolge der Lösungen
+  const verbOptions = [
+    "beginnt",
+    "drücke",
+    "dusche",
+    "essen",
+    "esse",
+    "fahre",
+    "finde",
+    "frühstücke",
+    "mache",
+    "packe",
+    "schlafe",
+    "stehe",
+    "trainiere",
+    "weckt",
+    "nehme",
+    "ziehe"
+  ];
+
+  const prepOptions = [
+    "ins",
+    "bei",
+    "Nach",
+    "von",
+    "nach",
+    "Am",
+    "in",
+    "zur"
+  ];
+
+  function populateDropdowns() {
+    const selects = document.querySelectorAll('select.field.u1-field');
+    selects.forEach(sel => {
+      const type = sel.getAttribute('data-type');
+      const opts = type === 'prep' ? prepOptions : verbOptions;
+      sel.innerHTML = "";
+      const placeholder = document.createElement('option');
+      placeholder.value = "";
+      placeholder.textContent = "–";
+      sel.appendChild(placeholder);
+      opts.forEach(word => {
+        const o = document.createElement('option');
+        o.value = word;
+        o.textContent = word;
+        sel.appendChild(o);
+      });
+    });
+  }
+
+  function normalize(value) {
+    return value.trim();
+  }
+
+  function checkExercise(fieldClass) {
+    const fields = document.querySelectorAll('.' + fieldClass);
+    fields.forEach(f => {
+      const correct = f.getAttribute('data-answer') || "";
+      const user = normalize(f.value || f.textContent || "");
+      f.classList.remove('correct', 'incorrect');
+      if (!user) return;
+      if (user === correct) {
+        f.classList.add('correct');
+      } else {
+        f.classList.add('incorrect');
+      }
+    });
+  }
+
+  function showSolutions(fieldClass) {
+    const fields = document.querySelectorAll('.' + fieldClass);
+    fields.forEach(f => {
+      const correct = f.getAttribute('data-answer') || "";
+      if (f.tagName.toLowerCase() === 'select') {
+        f.value = correct;
+      } else {
+        f.value = correct;
+      }
+      f.classList.remove('incorrect');
+      if (correct) f.classList.add('correct');
+    });
+  }
+
+  function resetExercise(fieldClass) {
+    const fields = document.querySelectorAll('.' + fieldClass);
+    fields.forEach(f => {
+      if (f.tagName.toLowerCase() === 'select') {
+        f.value = "";
+      } else {
+        f.value = "";
+      }
+      f.classList.remove('correct', 'incorrect');
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', populateDropdowns);
+</script>
+</body>
+</html>
